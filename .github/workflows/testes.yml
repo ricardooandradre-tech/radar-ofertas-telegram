@@ -9,6 +9,7 @@ on:
       - "telegram_envio.py"
       - "historico.py"
       - "publicar.py"
+      - "roteamento.py"
       - "tests/**"
       - ".github/workflows/testes.yml"
 
