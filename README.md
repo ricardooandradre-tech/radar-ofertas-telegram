@@ -1,29 +1,29 @@
 # Radar de Ofertas 2027
 
-Projeto de publicação de ofertas de afiliado Shopee em canais Telegram da marca
-**Achadinhos Shopee**.
+Projeto de publicação de ofertas da Shopee em canais Telegram da marca **Achadinhos Shopee**.
 
 ## Estado atual
 
-- [x] Bot Telegram conectado por GitHub Actions; sete destinos testados com sucesso.
+- [x] Bot Telegram conectado; sete destinos testados com sucesso.
 - [x] Validação, classificação, pontuação e formatação de ofertas.
-- [x] Fila com remoção de duplicatas no mesmo lote.
-- [x] Histórico de URLs publicadas com validade de 30 dias.
-- [x] Orquestrador que registra uma oferta somente após confirmação do Telegram.
+- [x] Aceita link afiliado oficial ou link comum do produto na Shopee.
+- [x] Fila, deduplicação e histórico de publicações por URL.
 - [x] Roteamento multicanal por nicho, com retenção de produtos ambíguos.
-- [x] Critérios mínimos de triagem: 50 vendas/30 dias, avaliação 4,5/5 e desconto informado entre 15% e 70%.
+- [x] Critérios iniciais: 50 vendas/30 dias, avaliação 4,5/5 e desconto informado entre 15% e 70%.
 - [x] Simulação manual sem envio ao Telegram e sem alteração do histórico.
-- [x] Workflow manual de publicação; permanece sem agendamento e só publica com arquivo de ofertas presente.
-- [ ] Acesso à integração/API oficial Shopee (solicitação em análise).
-- [ ] Adaptador oficial para obter produtos, métricas e links afiliados.
-- [ ] Verificação independente de histórico de preços para confirmar descontos reais.
-- [ ] Agendamento automático após validação da fonte de ofertas.
+- [x] Workflow manual de publicação; sem agendamento automático.
+- [ ] Fonte automática de ofertas / integração oficial Shopee.
+- [ ] Verificação independente do histórico de preços.
+
+## Política temporária de links
+
+Enquanto o acesso de afiliado da Shopee não estiver disponível, o projeto pode publicar usando **link comum do produto**. A mensagem será identificada como “Ver produto na Shopee”. Quando houver link afiliado oficial, ele terá prioridade e a mensagem será “Ver oferta na Shopee”.
+
+Links comuns não geram comissão para o projeto. A ausência de link afiliado não elimina a exigência de um link HTTPS válido da Shopee. Links de outros domínios são recusados.
 
 ## Nichos e canais
 
-A configuração dos **8 nichos** está em `config/nichos.json`. O projeto usa um único bot para distribuir ofertas em canais Telegram separados. Há sete destinos configurados e testados: Casa Inteligente & Eletro, Ferramentas, Tecnologia, Automotivo, Moda & Acessórios, Beleza e Pet. Fitness & Esportes ainda está sem destino.
-
-Nomes padronizados: todos os canais usam a marca **Achadinhos Shopee + nome do nicho**.
+A configuração dos **8 nichos** está em `config/nichos.json`. Há sete destinos configurados e testados: Casa Inteligente & Eletro, Ferramentas, Tecnologia, Automotivo, Moda & Acessórios, Beleza e Pet. Fitness & Esportes ainda está sem destino.
 
 1. Achadinhos Shopee Casa Inteligente & Eletro — prioridade 1.
 2. Achadinhos Shopee Ferramentas — prioridade 2.
@@ -34,53 +34,45 @@ Nomes padronizados: todos os canais usam a marca **Achadinhos Shopee + nome do n
 7. Achadinhos Shopee Pet — prioridade 7.
 8. Achadinhos Shopee Fitness & Esportes — prioridade 8.
 
-Gamer, Papelaria & Escritório e Mercado & Economia foram retirados da configuração.
-
-O roteamento usa correspondência de palavras-chave normalizadas e prioriza o termo mais específico. Se houver empate entre nichos ou nenhuma correspondência, o produto fica retido para revisão. Os critérios comerciais atuais são filtros iniciais e podem ser ajustados com dados reais.
+Gamer, Papelaria & Escritório e Mercado & Economia foram retirados da configuração. O roteamento usa palavras-chave normalizadas; itens ambíguos ou sem nicho identificado ficam retidos.
 
 ## Triagem e simulação
 
-O módulo `criterios.py` retém ofertas com menos de 50 vendas nos últimos 30 dias, avaliação abaixo de 4,5/5, sem preço anterior ou com desconto informado fora da faixa de 15% a 70%. Esses números são parâmetros iniciais, não garantias de qualidade comercial.
+Os filtros iniciais retêm ofertas com menos de 50 vendas nos últimos 30 dias, avaliação abaixo de 4,5/5, sem preço anterior ou com desconto informado fora da faixa de 15% a 70%. Esses limites são parâmetros operacionais, não garantias de qualidade.
 
-O desconto é exibido como **informado e ainda não verificado independentemente**. O preço anterior fornecido pelo vendedor não prova que houve redução real. Para afirmar desconto real, será necessária uma fonte confiável de histórico de preços.
+O desconto é exibido como **informado e ainda não verificado independentemente**. O preço anterior fornecido pela fonte não prova que houve redução real.
 
-O workflow `Simular ofertas (sem publicar)` pode ser executado manualmente no GitHub Actions. Ele analisa `ofertas_para_publicar.json`, classifica e mostra o que seria elegível ou retido. Não envia mensagens, não usa o token do Telegram e não modifica o histórico.
+O workflow `Simular ofertas (sem publicar)` analisa `ofertas_para_publicar.json`, classifica e mostra o que seria elegível ou retido. Não envia mensagens nem modifica o histórico.
 
 ## Publicação e persistência
 
-O arquivo `historico_publicacoes.json` é versionado no repositório. O workflow
-`Publicar ofertas aprovadas` executa `publicar.py` e grava de volta as URLs cujo
-envio foi confirmado pelo Telegram. A execução é manual e só publica se existir
-`ofertas_para_publicar.json`.
+O workflow `Publicar ofertas aprovadas` executa `publicar.py` e grava no histórico as URLs cujo envio foi confirmado pelo Telegram. A execução é manual e só publica se existir `ofertas_para_publicar.json`.
 
-O arquivo de entrada ainda não é produzido automaticamente: isso depende da
-integração oficial Shopee. Não coloque dados de exemplo nesse arquivo para
-disparar publicações reais.
+O arquivo de entrada ainda não é produzido automaticamente. Portanto, a aceitação de links comuns resolve a exigência do link afiliado, mas **não cria uma fonte automática de produtos**. Não há coleta nem publicação contínua até integrar uma fonte de ofertas confiável.
 
 ## Segurança e qualidade
 
-- Nunca coloque o token do Telegram ou credenciais Shopee no código.
-- Use GitHub Actions Secrets.
-- Links só passam pela validação quando a origem é marcada como `api_oficial_shopee` e o host pertence à lista restrita em `ofertas.py`.
-- A validação de domínio não prova, sozinha, que o link pertence à conta de afiliado.
-- A pontuação é uma heurística de ordenação, não uma garantia de qualidade.
-- A automação não deve ser agendada nem publicar ofertas reais até a integração oficial e a validação de dados estarem concluídas.
+- Nunca coloque token do Telegram ou credenciais Shopee no código; use GitHub Actions Secrets.
+- Links comuns devem pertencer aos domínios HTTPS permitidos da Shopee.
+- Links afiliados continuam exigindo origem oficial declarada e domínio permitido.
+- A validação de domínio não comprova autenticidade comercial nem que um link pertence à conta de afiliado.
+- A pontuação é heurística, não garantia de venda.
+- Não agendar publicação antes de implementar e validar a fonte de ofertas.
 
 ## Estrutura
 
-- `bot.py`: mensagem de teste de conexão com o Telegram.
+- `bot.py`: teste de conexão com Telegram.
 - `ofertas.py`: validação, pontuação e formatação.
 - `criterios.py`: filtros mínimos de qualidade.
-- `fila.py`: ordenação e remoção de duplicatas no lote.
-- `telegram_envio.py`: envio de mensagens/ofertas ao Telegram.
-- `historico.py`: registro, expiração e filtragem de links já publicados.
-- `publicar.py`: publicação com registro após confirmação e distribuição multicanal.
+- `fila.py`: ordenação e remoção de duplicatas.
+- `telegram_envio.py`: envio ao Telegram.
+- `historico.py`: registro e deduplicação de URLs.
+- `publicar.py`: publicação e distribuição multicanal.
 - `simular.py`: análise sem publicar.
-- `roteamento.py`: classificação conservadora de produtos por nicho.
-- `historico_publicacoes.json`: histórico persistente versionado.
+- `roteamento.py`: classificação por nicho.
 - `tests/`: testes automatizados sem publicação real.
 
-## Executar testes localmente
+## Testes locais
 
 ```bash
 python -m unittest discover -s tests -v
