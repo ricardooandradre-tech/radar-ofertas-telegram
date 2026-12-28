@@ -17,6 +17,14 @@ Projeto de publicação de ofertas de afiliado Shopee no canal Telegram
 - [ ] Agendamento automático após validação da fonte de ofertas.
 - [ ] Verificação independente de histórico de preços para identificar descontos reais.
 
+## Nichos e canais
+
+A configuração inicial dos 12 nichos está em `config/nichos.json`. O projeto usa um único bot para distribuir ofertas em canais Telegram separados. Os identificadores de canal (`telegram_channel`) estão como `null` até que os canais sejam criados e o bot seja adicionado como administrador com permissão para publicar.
+
+Nichos configurados: Casa Inteligente, Gamer, Casa & Eletro, Tecnologia, Automotivo, Moda & Acessórios, Beleza, Pet, Fitness & Esportes, Ferramentas, Papelaria & Escritório e Mercado & Economia.
+
+A classificação por palavras-chave é uma primeira versão e deve ser refinada com dados reais. Produtos ambíguos devem ficar retidos para revisão, em vez de serem enviados ao canal errado. A criação de canais e a associação do bot ainda precisam ser feitas no Telegram; a Bot API não oferece uma operação comum para o bot criar canais por conta própria.
+
 ## Como funciona a persistência
 
 O arquivo `historico_publicacoes.json` é versionado no repositório. O workflow
