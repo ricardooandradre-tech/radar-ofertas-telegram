@@ -1,8 +1,4 @@
-"""Normalização, validação e classificação de ofertas.
-
-Este módulo não coleta produtos nem cria links. A integração oficial da Shopee
-deverá fornecer os dados e o link de afiliado antes da publicação.
-"""
+"""Normalização, validação e classificação de ofertas."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -18,12 +14,18 @@ DOMINIOS_SHOPEE = {"shope.ee", "s.shopee.com.br", "shopee.com.br", "www.shopee.c
 class Oferta:
     produto: str
     preco: float
-    link_afiliado: str
+    link_produto: str
     vendas_30d: int
     avaliacao: float
     comissao_percentual: float
+    link_afiliado: str | None = None
     preco_anterior: float | None = None
     imagem: str | None = None
+
+    @property
+    def url_publicacao(self) -> str:
+        """Prioriza link afiliado quando existir; senão usa o link comum."""
+        return self.link_afiliado or self.link_produto
 
 
 def _numero(valor: Any, nome: str) -> float:
@@ -36,15 +38,13 @@ def _numero(valor: Any, nome: str) -> float:
     return numero
 
 
-def _validar_link_afiliado(link: str, origem: str) -> None:
-    if origem != "api_oficial_shopee":
-        raise ValueError("Link recusado: origem oficial da Shopee não confirmada")
+def _validar_url_shopee(link: str) -> None:
     try:
         partes = urlsplit(link)
         host = (partes.hostname or "").lower()
         porta = partes.port
     except ValueError:
-        raise ValueError("Link de afiliado inválido") from None
+        raise ValueError("Link do produto inválido") from None
     if (
         partes.scheme != "https"
         or host not in DOMINIOS_SHOPEE
@@ -54,15 +54,36 @@ def _validar_link_afiliado(link: str, origem: str) -> None:
         or not partes.path
         or any(char.isspace() for char in link)
     ):
-        raise ValueError("Link recusado: domínio ou formato não permitido")
+        raise ValueError("Link recusado: use uma URL HTTPS válida da Shopee")
+
+
+def _validar_link_afiliado(link: str, origem: str) -> None:
+    if origem != "api_oficial_shopee":
+        raise ValueError("Link afiliado recusado: origem oficial da Shopee não confirmada")
+    _validar_url_shopee(link)
 
 
 def normalizar_oferta(dados: dict[str, Any]) -> Oferta:
     produto = str(dados.get("produto", "")).strip()
-    link = str(dados.get("link_afiliado", "")).strip()
     if not produto:
         raise ValueError("Produto sem nome")
-    _validar_link_afiliado(link, str(dados.get("origem_link", "")))
+
+    afiliado_raw = str(dados.get("link_afiliado", "")).strip()
+    produto_raw = str(
+        dados.get("link_produto") or dados.get("url_produto") or dados.get("link") or ""
+    ).strip()
+
+    # Compatibilidade: registros antigos com link_afiliado continuam válidos.
+    if afiliado_raw:
+        _validar_link_afiliado(afiliado_raw, str(dados.get("origem_link", "")))
+        link_afiliado = afiliado_raw
+        link_produto = produto_raw or afiliado_raw
+    else:
+        if not produto_raw:
+            raise ValueError("Oferta sem link do produto")
+        _validar_url_shopee(produto_raw)
+        link_produto = produto_raw
+        link_afiliado = None
 
     preco = _numero(dados.get("preco"), "preco")
     vendas_raw = _numero(dados.get("vendas_30d", 0), "vendas_30d")
@@ -93,10 +114,11 @@ def normalizar_oferta(dados: dict[str, Any]) -> Oferta:
     return Oferta(
         produto=produto,
         preco=preco,
-        link_afiliado=link,
+        link_produto=link_produto,
         vendas_30d=vendas,
         avaliacao=avaliacao,
         comissao_percentual=comissao,
+        link_afiliado=link_afiliado,
         preco_anterior=anterior,
         imagem=imagem,
     )
@@ -130,5 +152,6 @@ def formatar_mensagem(oferta: Oferta) -> str:
         linhas.append(f"🏷️ Desconto informado: {desconto:.0f}% (não verificado independentemente)")
     if oferta.avaliacao:
         linhas.append(f"⭐ Avaliação: {oferta.avaliacao:.1f}/5")
-    linhas.extend(["", f'<a href="{escape(oferta.link_afiliado, quote=True)}">Ver oferta na Shopee</a>'])
+    rotulo = "Ver oferta na Shopee" if oferta.link_afiliado else "Ver produto na Shopee"
+    linhas.extend(["", f'<a href="{escape(oferta.url_publicacao, quote=True)}">{rotulo}</a>'])
     return "\n".join(linhas)
