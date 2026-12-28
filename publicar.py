@@ -16,15 +16,11 @@ from roteamento import carregar_canais, classificar_produto
 from telegram_envio import enviar_mensagem
 
 
-def publicar_registros(
-    registros: Iterable[dict],
+def publicar_registros(registros: Iterable[dict],
     caminho_historico: str | Path = "historico_publicacoes.json",
-    token: str | None = None,
-    canal: str | None = None,
-    pausa_segundos: float = 1.0,
-    enviar: Callable = enviar_mensagem,
+    token: str | None = None, canal: str | None = None,
+    pausa_segundos: float = 1.0, enviar: Callable = enviar_mensagem,
 ) -> tuple[int, list[str]]:
-    """Compatibilidade: publica uma fila para um único canal explicitamente indicado."""
     novos = filtrar_nao_publicadas(registros, caminho_historico)
     fila = preparar_fila(novos)
     enviados = 0
@@ -32,7 +28,7 @@ def publicar_registros(
     for oferta in fila:
         try:
             enviar(formatar_mensagem(oferta), token=token, canal=canal)
-            registrar_publicacao(oferta.link_afiliado, caminho_historico)
+            registrar_publicacao(oferta.url_publicacao, caminho_historico)
             enviados += 1
         except Exception as exc:
             erros.append(f"{oferta.produto}: {type(exc).__name__}: {exc}")
@@ -41,25 +37,19 @@ def publicar_registros(
     return enviados, erros
 
 
-def publicar_multicanal(
-    registros: Iterable[dict],
+def publicar_multicanal(registros: Iterable[dict],
     caminho_historico: str | Path = "historico_publicacoes.json",
     caminho_config: str | Path = "config/nichos.json",
-    token: str | None = None,
-    pausa_segundos: float = 1.0,
+    token: str | None = None, pausa_segundos: float = 1.0,
     enviar: Callable = enviar_mensagem,
 ) -> tuple[int, list[str]]:
-    """Publica somente ofertas elegíveis e classificadas em um único nicho.
-
-    Itens sem métricas mínimas, desconto informado plausível ou nicho inequívoco
-    ficam retidos. A alegação de desconto continua não verificada sem histórico
-    independente de preços.
-    """
+    """Publica ofertas elegíveis com link de produto comum ou afiliado."""
     canais = carregar_canais(caminho_config)
     novos = filtrar_nao_publicadas(registros, caminho_historico)
     fila = preparar_fila(novos, limite=max(1, len(novos)))
     por_link = {
-        str(item.get("link_afiliado")): item
+        str(item.get("link_afiliado") or item.get("link_produto")
+            or item.get("url_produto") or item.get("link")): item
         for item in novos if isinstance(item, dict)
     }
     enviados = 0
@@ -71,21 +61,14 @@ def publicar_multicanal(
         if not elegivel:
             erros.append(f"{oferta.produto}: retido; " + "; ".join(motivos))
             continue
-
-        origem = por_link.get(oferta.link_afiliado, {})
-        canal = classificar_produto(
-            oferta.produto, canais, str(origem.get("descricao", ""))
-        )
+        origem = por_link.get(oferta.url_publicacao, {})
+        canal = classificar_produto(oferta.produto, canais, str(origem.get("descricao", "")))
         if canal is None:
             erros.append(f"{oferta.produto}: nicho ambíguo ou não identificado; retido para revisão")
             continue
         try:
-            enviar(
-                formatar_mensagem(oferta),
-                token=token,
-                canal=canal["telegram_channel"],
-            )
-            registrar_publicacao(oferta.link_afiliado, caminho_historico)
+            enviar(formatar_mensagem(oferta), token=token, canal=canal["telegram_channel"])
+            registrar_publicacao(oferta.url_publicacao, caminho_historico)
             enviados += 1
         except Exception as exc:
             erros.append(f"{oferta.produto} -> {canal['name']}: {type(exc).__name__}: {exc}")
@@ -110,7 +93,6 @@ def main() -> int:
     if not isinstance(dados, list):
         print("O arquivo de ofertas deve conter uma lista JSON.")
         return 2
-
     enviados, erros = publicar_multicanal(dados, historico, config)
     print(f"Ofertas publicadas: {enviados}")
     print(f"Itens retidos ou com falha: {len(erros)}")
