@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from collections.abc import Callable, Iterable
 
@@ -78,6 +79,37 @@ def publicar_multicanal(registros: Iterable[dict],
     return enviados, erros
 
 
+
+def gerar_relatorio_publicacao(total_recebidas: int, total_afiliadas: int,
+    total_links_comuns: int, enviados: int, erros: list[str],
+    data_execucao: datetime | None = None,
+) -> str:
+    """Gera um resumo auditável da execução, sem afirmar validações não realizadas."""
+    momento = data_execucao or datetime.now(timezone.utc)
+    if momento.tzinfo is None:
+        momento = momento.replace(tzinfo=timezone.utc)
+    momento = momento.astimezone(timezone.utc)
+    linhas = [
+        "# Relatório de publicação — Radar de Ofertas",
+        "",
+        f"- Execução (UTC): {momento.isoformat()}",
+        f"- Ofertas recebidas: {total_recebidas}",
+        f"- Registros com link afiliado: {total_afiliadas}",
+        f"- Registros com link comum: {total_links_comuns}",
+        f"- Publicações confirmadas pelo Telegram: {enviados}",
+        f"- Itens retidos ou com falha reportada: {len(erros)}",
+        "",
+        "## Detalhes de retenções e falhas",
+    ]
+    linhas.extend([f"- {erro}" for erro in erros] or ["- Nenhuma retenção ou falha reportada."])
+    linhas.extend([
+        "",
+        "> Links comuns não geram comissão. Descontos informados não foram verificados "
+        "independentemente por este relatório.",
+    ])
+    return "\n".join(linhas) + "\n"
+
+
 def main() -> int:
     arquivo = Path(os.environ.get("OFERTAS_JSON", "ofertas_para_publicar.json"))
     historico = Path(os.environ.get("HISTORICO_JSON", "historico_publicacoes.json"))
@@ -94,10 +126,14 @@ def main() -> int:
         print("O arquivo de ofertas deve conter uma lista JSON.")
         return 2
     enviados, erros = publicar_multicanal(dados, historico, config)
-    print(f"Ofertas publicadas: {enviados}")
-    print(f"Itens retidos ou com falha: {len(erros)}")
-    for erro in erros:
-        print(erro)
+    afiliadas = sum(1 for item in dados if isinstance(item, dict) and item.get("link_afiliado"))
+    comuns = sum(1 for item in dados if isinstance(item, dict) and not item.get("link_afiliado")
+                 and (item.get("link_produto") or item.get("url_produto") or item.get("link")))
+    relatorio = gerar_relatorio_publicacao(len(dados), afiliadas, comuns, enviados, erros)
+    caminho_relatorio = Path(os.environ.get("RELATORIO_PUBLICACAO", "relatorio_publicacao.md"))
+    caminho_relatorio.write_text(relatorio, encoding="utf-8")
+    print(relatorio)
+    print(f"Relatório salvo em: {caminho_relatorio}")
     return 1 if erros else 0
 
 
