@@ -11,8 +11,7 @@ from ofertas import normalizar_oferta, pontuar
 from roteamento import carregar_canais, classificar_produto
 
 
-def simular(
-    registros: list[dict],
+def simular(registros: list[dict],
     caminho_historico: str | Path = "historico_publicacoes.json",
     caminho_config: str | Path = "config/nichos.json",
 ) -> tuple[list[str], list[str]]:
@@ -20,33 +19,27 @@ def simular(
     novos = filtrar_nao_publicadas(registros, caminho_historico)
     aprovadas: list[tuple[float, str]] = []
     retidas: list[str] = []
-
     for registro in novos:
         try:
             oferta = normalizar_oferta(registro)
         except (TypeError, ValueError) as exc:
             retidas.append(f"Registro inválido: {exc}")
             continue
-
         elegivel, motivos = avaliar_qualidade(oferta)
         if not elegivel:
             retidas.append(f"{oferta.produto}: " + "; ".join(motivos))
             continue
-
-        canal = classificar_produto(
-            oferta.produto, canais, str(registro.get("descricao", ""))
-        )
+        canal = classificar_produto(oferta.produto, canais, str(registro.get("descricao", "")))
         if canal is None:
             retidas.append(f"{oferta.produto}: nicho não identificado ou ambíguo")
             continue
-
+        tipo_link = "link afiliado" if oferta.link_afiliado else "link comum (sem comissão)"
         aprovadas.append((
             pontuar(oferta),
             f"{oferta.produto} -> {canal['name']} | R$ {oferta.preco:.2f} | "
             f"{oferta.vendas_30d} vendas/30d | avaliação {oferta.avaliacao:.1f}/5 | "
-            "desconto informado ainda não verificado independentemente",
+            f"{tipo_link} | desconto informado ainda não verificado independentemente",
         ))
-
     aprovadas.sort(key=lambda item: item[0], reverse=True)
     return [linha for _, linha in aprovadas], retidas
 
@@ -65,7 +58,6 @@ def main() -> int:
     if not isinstance(registros, list):
         print("O arquivo de ofertas deve conter uma lista JSON.")
         return 2
-
     aprovadas, retidas = simular(registros)
     print(f"SIMULAÇÃO concluída: {len(aprovadas)} elegíveis; {len(retidas)} retidas.")
     for linha in aprovadas:
