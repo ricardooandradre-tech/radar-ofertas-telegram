@@ -39,10 +39,10 @@ class RoteamentoTests(unittest.TestCase):
 
     def test_publica_no_canal_correto_e_retencao_sem_classificacao(self):
         registros = [
-            {"produto": "Fechadura digital Wi-Fi", "preco": 100,
+            {"produto": "Fechadura digital Wi-Fi", "preco": 100, "preco_anterior": 130,
              "link_afiliado": "https://shope.ee/a", "origem_link": "api_oficial_shopee",
              "vendas_30d": 100, "avaliacao": 4.8, "comissao_percentual": 8},
-            {"produto": "Produto sem categoria", "preco": 80,
+            {"produto": "Produto sem categoria", "preco": 80, "preco_anterior": 100,
              "link_afiliado": "https://shope.ee/b", "origem_link": "api_oficial_shopee",
              "vendas_30d": 200, "avaliacao": 4.7, "comissao_percentual": 7},
         ]
