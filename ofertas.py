@@ -1,4 +1,4 @@
-""""Normalização, validação e classificação de ofertas.
+"""Normalização, validação e classificação de ofertas.
 
 Este módulo não coleta produtos nem cria links. A integração oficial da Shopee
 deverá fornecer os dados e o link de afiliado antes da publicação.
@@ -11,8 +11,6 @@ from typing import Any
 from urllib.parse import urlsplit
 
 
-# Lista restrita a domínios conhecidos de links Shopee. Se a API oficial passar
-# a emitir outro domínio, ele deve ser confirmado na documentação antes de entrar.
 DOMINIOS_SHOPEE = {"shope.ee", "s.shopee.com.br", "shopee.com.br", "www.shopee.com.br"}
 
 
@@ -60,7 +58,6 @@ def _validar_link_afiliado(link: str, origem: str) -> None:
 
 
 def normalizar_oferta(dados: dict[str, Any]) -> Oferta:
-    """Converte registro da fonte autorizada em uma Oferta validada."""
     produto = str(dados.get("produto", "")).strip()
     link = str(dados.get("link_afiliado", "")).strip()
     if not produto:
@@ -68,7 +65,10 @@ def normalizar_oferta(dados: dict[str, Any]) -> Oferta:
     _validar_link_afiliado(link, str(dados.get("origem_link", "")))
 
     preco = _numero(dados.get("preco"), "preco")
-    vendas = int(_numero(dados.get("vendas_30d", 0), "vendas_30d"))
+    vendas_raw = _numero(dados.get("vendas_30d", 0), "vendas_30d")
+    if not vendas_raw.is_integer():
+        raise ValueError("Campo vendas_30d deve ser inteiro")
+    vendas = int(vendas_raw)
     avaliacao = _numero(dados.get("avaliacao", 0), "avaliacao")
     comissao = _numero(dados.get("comissao_percentual", 0), "comissao_percentual")
     anterior_raw = dados.get("preco_anterior")
@@ -120,12 +120,14 @@ def pontuar(oferta: Oferta) -> float:
 
 def formatar_mensagem(oferta: Oferta) -> str:
     desconto = percentual_desconto(oferta)
+    preco = f"R$ {oferta.preco:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
     linhas = [
         f"<b>{escape(oferta.produto)}</b>",
-        f"💰 <b>R$ {oferta.preco:,.2f}</b>".replace(",", "X").replace(".", ",").replace("X", "."),
+        f"💰 <b>{preco}</b>",
+        f"📦 Vendas nos últimos 30 dias: {oferta.vendas_30d}",
     ]
     if desconto is not None:
-        linhas.append(f"🏷️ Desconto informado: {desconto:.0f}%")
+        linhas.append(f"🏷️ Desconto informado: {desconto:.0f}% (não verificado independentemente)")
     if oferta.avaliacao:
         linhas.append(f"⭐ Avaliação: {oferta.avaliacao:.1f}/5")
     linhas.extend(["", f'<a href="{escape(oferta.link_afiliado, quote=True)}">Ver oferta na Shopee</a>'])
