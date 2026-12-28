@@ -1,4 +1,4 @@
-"""Publicação de ofertas com deduplicação e histórico persistente."""
+"""Publicação de ofertas com deduplicação e roteamento por nicho."""
 from __future__ import annotations
 
 import json
@@ -11,6 +11,7 @@ from collections.abc import Callable, Iterable
 from fila import preparar_fila
 from historico import filtrar_nao_publicadas, registrar_publicacao
 from ofertas import formatar_mensagem
+from roteamento import carregar_canais, classificar_produto
 from telegram_envio import enviar_mensagem
 
 
@@ -22,36 +23,78 @@ def publicar_registros(
     pausa_segundos: float = 1.0,
     enviar: Callable = enviar_mensagem,
 ) -> tuple[int, list[str]]:
-    """Envia apenas ofertas novas; salva cada URL após confirmação do Telegram.
-
-    Erros individuais são coletados para que o workflow consiga persistir as
-    publicações que tiveram sucesso, mesmo se outra oferta falhar.
-    """
+    """Compatibilidade: publica uma fila para um único canal explicitamente indicado."""
     novos = filtrar_nao_publicadas(registros, caminho_historico)
     fila = preparar_fila(novos)
     enviados = 0
     erros: list[str] = []
-
     for oferta in fila:
         try:
             enviar(formatar_mensagem(oferta), token=token, canal=canal)
             registrar_publicacao(oferta.link_afiliado, caminho_historico)
             enviados += 1
-        except Exception as exc:  # cada item falha isoladamente; demais podem seguir
+        except Exception as exc:
             erros.append(f"{oferta.produto}: {type(exc).__name__}: {exc}")
         if pausa_segundos and (enviados + len(erros)) < len(fila):
             time.sleep(pausa_segundos)
+    return enviados, erros
 
+
+def publicar_multicanal(
+    registros: Iterable[dict],
+    caminho_historico: str | Path = "historico_publicacoes.json",
+    caminho_config: str | Path = "config/nichos.json",
+    token: str | None = None,
+    pausa_segundos: float = 1.0,
+    enviar: Callable = enviar_mensagem,
+) -> tuple[int, list[str]]:
+    """Classifica cada item e publica somente no canal do nicho correspondente.
+
+    Produtos sem classificação inequívoca ficam retidos; URLs são deduplicadas
+    globalmente e só entram no histórico após confirmação positiva do Telegram.
+    """
+    canais = carregar_canais(caminho_config)
+    novos = filtrar_nao_publicadas(registros, caminho_historico)
+    fila = preparar_fila(novos)
+    por_link = {
+        str(item.get("link_afiliado")): item
+        for item in novos if isinstance(item, dict)
+    }
+    enviados = 0
+    erros: list[str] = []
+    processados = 0
+
+    for oferta in fila:
+        origem = por_link.get(oferta.link_afiliado, {})
+        canal = classificar_produto(
+            oferta.produto, canais, str(origem.get("descricao", ""))
+        )
+        if canal is None:
+            erros.append(f"{oferta.produto}: nicho ambíguo ou não identificado; retido para revisão")
+            continue
+        try:
+            enviar(
+                formatar_mensagem(oferta),
+                token=token,
+                canal=canal["telegram_channel"],
+            )
+            registrar_publicacao(oferta.link_afiliado, caminho_historico)
+            enviados += 1
+        except Exception as exc:
+            erros.append(f"{oferta.produto} -> {canal['name']}: {type(exc).__name__}: {exc}")
+        processados += 1
+        if pausa_segundos and processados < len(fila):
+            time.sleep(pausa_segundos)
     return enviados, erros
 
 
 def main() -> int:
     arquivo = Path(os.environ.get("OFERTAS_JSON", "ofertas_para_publicar.json"))
     historico = Path(os.environ.get("HISTORICO_JSON", "historico_publicacoes.json"))
+    config = Path(os.environ.get("NICHOS_JSON", "config/nichos.json"))
     if not arquivo.is_file():
         print(f"Arquivo de ofertas não encontrado: {arquivo}")
         return 2
-
     try:
         dados = json.loads(arquivo.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -61,9 +104,9 @@ def main() -> int:
         print("O arquivo de ofertas deve conter uma lista JSON.")
         return 2
 
-    enviados, erros = publicar_registros(dados, historico)
+    enviados, erros = publicar_multicanal(dados, historico, config)
     print(f"Ofertas publicadas: {enviados}")
-    print(f"Falhas: {len(erros)}")
+    print(f"Itens retidos ou com falha: {len(erros)}")
     for erro in erros:
         print(erro)
     return 1 if erros else 0
