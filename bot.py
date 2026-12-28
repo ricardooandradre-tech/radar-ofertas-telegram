@@ -25,17 +25,10 @@ failures = []
 for channel in channels:
     destination = channel["telegram_channel"]
     name = channel["name"]
-    message = (
-        "🤖 <b>Radar de Ofertas 2027 — TESTE</b>\n\n"
-        f"Canal: <b>{name}</b>\n\n"
-        "Esta é apenas uma mensagem de teste de funcionamento. "
-        "Não é uma oferta real e não há produto ou link de compra.\n\n"
-        "As ofertas serão publicadas quando a integração oficial estiver pronta."
-    )
+    message = f"Oi, teste!\n\nTeste de funcionamento do canal {name}."
     payload = json.dumps({
         "chat_id": destination,
         "text": message,
-        "parse_mode": "HTML",
         "disable_web_page_preview": True
     }).encode("utf-8")
     request = urllib.request.Request(
