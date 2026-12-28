@@ -8,6 +8,7 @@ def registro(nome, link, vendas):
         "produto": nome,
         "preco": 100,
         "link_afiliado": link,
+        "origem_link": "api_oficial_shopee",
         "vendas_30d": vendas,
         "avaliacao": 4.7,
         "comissao_percentual": 8,
@@ -17,17 +18,17 @@ def registro(nome, link, vendas):
 class FilaTests(unittest.TestCase):
     def test_remove_duplicatas_e_ordena_por_pontuacao(self):
         itens = [
-            registro("Produto A", "https://exemplo.com/a", 100),
-            registro("Produto A duplicado", "https://exemplo.com/a", 100),
-            registro("Produto B", "https://exemplo.com/b", 2000),
-            registro("Link inválido", "http://exemplo.com/c", 9999),
+            registro("Produto A", "https://shope.ee/a", 100),
+            registro("Produto A duplicado", "https://shope.ee/a", 100),
+            registro("Produto B", "https://shope.ee/b", 2000),
+            registro("Link inválido", "http://shope.ee/c", 9999),
         ]
         fila = preparar_fila(itens)
         self.assertEqual(len(fila), 2)
         self.assertEqual(fila[0].produto, "Produto B")
 
     def test_limite(self):
-        itens = [registro(str(i), f"https://exemplo.com/{i}", i) for i in range(5)]
+        itens = [registro(str(i), f"https://shope.ee/{i}", i) for i in range(5)]
         self.assertEqual(len(preparar_fila(itens, limite=2)), 2)
 
     def test_rejeita_limite_invalido(self):
