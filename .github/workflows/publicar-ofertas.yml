@@ -56,6 +56,19 @@ jobs:
             git push
           fi
 
+      - name: Adicionar relatório ao resumo da execução
+        if: always() && hashFiles('relatorio_publicacao.md') != ''
+        run: cat relatorio_publicacao.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Armazenar relatório como artefato
+        if: always() && hashFiles('relatorio_publicacao.md') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-publicacao-${{ github.run_number }}
+          path: relatorio_publicacao.md
+          if-no-files-found: ignore
+          retention-days: 30
+
       - name: Sinalizar falha de publicação
         if: steps.envio.outcome == 'failure'
         run: exit 1
