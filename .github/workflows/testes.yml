@@ -5,11 +5,13 @@ on:
   push:
     paths:
       - "ofertas.py"
+      - "criterios.py"
       - "fila.py"
       - "telegram_envio.py"
       - "historico.py"
       - "publicar.py"
       - "roteamento.py"
+      - "simular.py"
       - "tests/**"
       - ".github/workflows/testes.yml"
 
