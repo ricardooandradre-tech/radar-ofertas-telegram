@@ -11,7 +11,7 @@ Projeto de publicação de ofertas da Shopee em canais Telegram da marca **Achad
 - [x] Roteamento multicanal por nicho, com retenção de produtos ambíguos.
 - [x] Critérios iniciais: 50 vendas/30 dias, avaliação 4,5/5 e desconto informado entre 15% e 70%.
 - [x] Simulação manual sem envio ao Telegram e sem alteração do histórico.
-- [x] Workflow manual de publicação; sem agendamento automático.
+- [x] Workflow manual de publicação com relatório resumido na execução e artefato baixável; sem agendamento automático.
 - [ ] Fonte automática de ofertas / integração oficial Shopee.
 - [ ] Verificação independente do histórico de preços.
 
@@ -46,7 +46,7 @@ O workflow `Simular ofertas (sem publicar)` analisa `ofertas_para_publicar.json`
 
 ## Publicação e persistência
 
-O workflow `Publicar ofertas aprovadas` executa `publicar.py` e grava no histórico as URLs cujo envio foi confirmado pelo Telegram. A execução é manual e só publica se existir `ofertas_para_publicar.json`.
+O workflow `Publicar ofertas aprovadas` executa `publicar.py` e grava no histórico as URLs cujo envio foi confirmado pelo Telegram. Cada execução gera um relatório com entradas, links afiliados/comuns, publicações confirmadas e retenções/falhas reportadas; o relatório aparece no resumo do GitHub Actions e fica disponível como artefato por 30 dias. A execução é manual e só publica se existir `ofertas_para_publicar.json`.
 
 O arquivo de entrada ainda não é produzido automaticamente. Portanto, a aceitação de links comuns resolve a exigência do link afiliado, mas **não cria uma fonte automática de produtos**. Não há coleta nem publicação contínua até integrar uma fonte de ofertas confiável.
 
