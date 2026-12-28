@@ -7,7 +7,7 @@
       "name": "Achadinhos Shopee Casa Inteligente & Eletro",
       "priority": 1,
       "enabled": true,
-      "telegram_channel": null,
+      "telegram_channel": "@RadarCasaTecnologia2",
       "keywords": [
         "câmera wi-fi",
         "fechadura digital",
@@ -33,7 +33,7 @@
       "name": "Achadinhos Shopee Ferramentas",
       "priority": 2,
       "enabled": true,
-      "telegram_channel": null,
+      "telegram_channel": "@RadarFerramentas2",
       "keywords": [
         "furadeira",
         "parafusadeira",
@@ -49,7 +49,7 @@
       "name": "Achadinhos Shopee Tecnologia",
       "priority": 3,
       "enabled": true,
-      "telegram_channel": null,
+      "telegram_channel": "@RadarTecnologia2",
       "keywords": [
         "smartphone",
         "celular",
@@ -67,7 +67,7 @@
       "name": "Achadinhos Shopee Automotivo",
       "priority": 4,
       "enabled": true,
-      "telegram_channel": null,
+      "telegram_channel": "@RadarAutomotivo2",
       "keywords": [
         "acessórios automotivos",
         "acessórios para moto",
