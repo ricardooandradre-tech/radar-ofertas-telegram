@@ -1,7 +1,7 @@
 # Radar de Ofertas 2027
 
-Projeto de publicação de ofertas de afiliado Shopee no canal Telegram
-[@radardeofertas2027](https://t.me/radardeofertas2027).
+Projeto de publicação de ofertas de afiliado Shopee em canais Telegram da marca
+**Achadinhos Shopee**.
 
 ## Estado atual
 
@@ -19,9 +19,20 @@ Projeto de publicação de ofertas de afiliado Shopee no canal Telegram
 
 ## Nichos e canais
 
-A configuração inicial dos 12 nichos está em `config/nichos.json`. O projeto usa um único bot para distribuir ofertas em canais Telegram separados. Os identificadores de canal (`telegram_channel`) estão como `null` até que os canais sejam criados e o bot seja adicionado como administrador com permissão para publicar.
+A configuração dos **8 canais** está em `config/nichos.json`. O projeto usa um único bot para distribuir ofertas em canais Telegram separados. Os identificadores de canal (`telegram_channel`) estão como `null` até que os canais sejam criados e o bot seja adicionado como administrador com permissão para publicar.
 
-Nomes padronizados: todos os canais usam a marca **Achadinhos Shopee + nome do nicho**. Nichos configurados: Achadinhos Shopee Casa Inteligente, Achadinhos Shopee Gamer, Achadinhos Shopee Casa & Eletro, Achadinhos Shopee Tecnologia, Achadinhos Shopee Automotivo, Achadinhos Shopee Moda & Acessórios, Achadinhos Shopee Beleza, Achadinhos Shopee Pet, Achadinhos Shopee Fitness & Esportes, Achadinhos Shopee Ferramentas, Achadinhos Shopee Papelaria & Escritório, Achadinhos Shopee Mercado & Economia.
+Nomes padronizados: todos os canais usam a marca **Achadinhos Shopee + nome do nicho**.
+
+1. Achadinhos Shopee Casa Inteligente & Eletro — prioridade 1; unifica os antigos nichos Casa Inteligente e Casa & Eletro.
+2. Achadinhos Shopee Ferramentas — prioridade 2.
+3. Achadinhos Shopee Tecnologia — prioridade 3.
+4. Achadinhos Shopee Automotivo — prioridade 4.
+5. Achadinhos Shopee Moda & Acessórios — prioridade 5.
+6. Achadinhos Shopee Beleza — prioridade 6.
+7. Achadinhos Shopee Pet — prioridade 7.
+8. Achadinhos Shopee Fitness & Esportes — prioridade 8.
+
+Gamer, Papelaria & Escritório e Mercado & Economia foram retirados da configuração.
 
 A classificação por palavras-chave é uma primeira versão e deve ser refinada com dados reais. Produtos ambíguos devem ficar retidos para revisão, em vez de serem enviados ao canal errado. A criação de canais e a associação do bot ainda precisam ser feitas no Telegram; a Bot API não oferece uma operação comum para o bot criar canais por conta própria.
 
