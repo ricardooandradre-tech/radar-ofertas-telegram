@@ -2,11 +2,6 @@ name: Teste de publicação no Telegram
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - "bot.py"
 
 jobs:
   publicar-teste:
