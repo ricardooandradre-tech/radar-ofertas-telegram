@@ -38,9 +38,9 @@ class TelegramEnvioTests(unittest.TestCase):
 
     def test_envia_fila_ordenada_sem_chamar_api_real(self):
         registros = [
-            {"produto": "A", "preco": 100, "link_afiliado": "https://exemplo.com/a",
+            {"produto": "A", "preco": 100, "link_afiliado": "https://shope.ee/a", "origem_link": "api_oficial_shopee",
              "vendas_30d": 10, "avaliacao": 4.5, "comissao_percentual": 5},
-            {"produto": "B", "preco": 80, "link_afiliado": "https://exemplo.com/b",
+            {"produto": "B", "preco": 80, "link_afiliado": "https://shope.ee/b", "origem_link": "api_oficial_shopee",
              "vendas_30d": 2000, "avaliacao": 4.9, "comissao_percentual": 8},
         ]
         enviar = Mock()
