@@ -57,7 +57,7 @@ def publicar_multicanal(
     """
     canais = carregar_canais(caminho_config)
     novos = filtrar_nao_publicadas(registros, caminho_historico)
-    fila = preparar_fila(novos)
+    fila = preparar_fila(novos, limite=max(1, len(novos)))
     por_link = {
         str(item.get("link_afiliado")): item
         for item in novos if isinstance(item, dict)
