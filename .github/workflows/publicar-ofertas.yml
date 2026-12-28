@@ -1,0 +1,61 @@
+name: Publicar ofertas aprovadas
+
+on:
+  workflow_dispatch:
+
+# O histórico é salvo no próprio repositório após cada execução manual.
+permissions:
+  contents: write
+
+concurrency:
+  group: radar-publicacao-ofertas
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código e histórico
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verificar arquivo de ofertas
+        id: entrada
+        run: |
+          if [ -f ofertas_para_publicar.json ]; then
+            echo "existe=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "existe=false" >> "$GITHUB_OUTPUT"
+            echo "Nenhuma oferta fornecida. Nenhuma mensagem será enviada."
+          fi
+
+      - name: Publicar ofertas novas
+        if: steps.entrada.outputs.existe == 'true'
+        id: envio
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python publicar.py
+
+      - name: Salvar histórico no repositório
+        if: steps.entrada.outputs.existe == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add historico_publicacoes.json
+          if git diff --cached --quiet; then
+            echo "Histórico sem alterações."
+          else
+            git commit -m "Atualizar histórico de ofertas publicadas"
+            git push
+          fi
+
+      - name: Sinalizar falha de publicação
+        if: steps.envio.outcome == 'failure'
+        run: exit 1
