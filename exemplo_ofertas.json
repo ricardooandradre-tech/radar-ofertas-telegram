@@ -4,6 +4,7 @@
     "preco": 99.9,
     "preco_anterior": 129.9,
     "link_afiliado": "https://SEU-LINK-AFILIADO",
+    "origem_link": "api_oficial_shopee",
     "vendas_30d": 500,
     "avaliacao": 4.8,
     "comissao_percentual": 7.5,
