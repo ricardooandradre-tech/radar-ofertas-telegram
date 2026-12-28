@@ -1,4 +1,4 @@
-"""Normalização, validação e classificação de ofertas.
+""""Normalização, validação e classificação de ofertas.
 
 Este módulo não coleta produtos nem cria links. A integração oficial da Shopee
 deverá fornecer os dados e o link de afiliado antes da publicação.
@@ -8,6 +8,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from html import escape
 from typing import Any
+from urllib.parse import urlsplit
+
+
+# Lista restrita a domínios conhecidos de links Shopee. Se a API oficial passar
+# a emitir outro domínio, ele deve ser confirmado na documentação antes de entrar.
+DOMINIOS_SHOPEE = {"shope.ee", "s.shopee.com.br", "shopee.com.br", "www.shopee.com.br"}
 
 
 @dataclass(frozen=True)
@@ -32,14 +38,34 @@ def _numero(valor: Any, nome: str) -> float:
     return numero
 
 
+def _validar_link_afiliado(link: str, origem: str) -> None:
+    if origem != "api_oficial_shopee":
+        raise ValueError("Link recusado: origem oficial da Shopee não confirmada")
+    try:
+        partes = urlsplit(link)
+        host = (partes.hostname or "").lower()
+        porta = partes.port
+    except ValueError:
+        raise ValueError("Link de afiliado inválido") from None
+    if (
+        partes.scheme != "https"
+        or host not in DOMINIOS_SHOPEE
+        or partes.username is not None
+        or partes.password is not None
+        or porta not in (None, 443)
+        or not partes.path
+        or any(char.isspace() for char in link)
+    ):
+        raise ValueError("Link recusado: domínio ou formato não permitido")
+
+
 def normalizar_oferta(dados: dict[str, Any]) -> Oferta:
-    """Converte um registro recebido da fonte autorizada em uma Oferta validada."""
+    """Converte registro da fonte autorizada em uma Oferta validada."""
     produto = str(dados.get("produto", "")).strip()
     link = str(dados.get("link_afiliado", "")).strip()
     if not produto:
         raise ValueError("Produto sem nome")
-    if not (link.startswith("https://") and " " not in link):
-        raise ValueError("É obrigatório um link HTTPS de afiliado válido")
+    _validar_link_afiliado(link, str(dados.get("origem_link", "")))
 
     preco = _numero(dados.get("preco"), "preco")
     vendas = int(_numero(dados.get("vendas_30d", 0), "vendas_30d"))
@@ -53,11 +79,16 @@ def normalizar_oferta(dados: dict[str, Any]) -> Oferta:
     if not 0 <= avaliacao <= 5:
         raise ValueError("Avaliação deve estar entre 0 e 5")
     if anterior is not None and anterior <= preco:
-        anterior = None  # Não exibir desconto quando o preço anterior não for maior.
+        anterior = None
 
     imagem = str(dados.get("imagem", "")).strip() or None
-    if imagem and not imagem.startswith("https://"):
-        imagem = None
+    if imagem:
+        try:
+            imagem_url = urlsplit(imagem)
+            if imagem_url.scheme != "https" or not imagem_url.hostname:
+                imagem = None
+        except ValueError:
+            imagem = None
 
     return Oferta(
         produto=produto,
@@ -79,8 +110,6 @@ def percentual_desconto(oferta: Oferta) -> float | None:
 
 def pontuar(oferta: Oferta) -> float:
     """Pontuação heurística para ordenar; não representa garantia de qualidade."""
-    # Limites reduzem o domínio de uma única métrica. Desconto só entra se houver
-    # preço anterior informado pela fonte; histórico real será validado em etapa própria.
     vendas = min(oferta.vendas_30d / 1000, 1) * 40
     avaliacao = (oferta.avaliacao / 5) * 25
     comissao = min(oferta.comissao_percentual / 20, 1) * 15
