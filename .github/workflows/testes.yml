@@ -6,7 +6,7 @@ on:
     paths:
       - "ofertas.py"
       - "fila.py"
-      - "telegram_envio.py"
+      - "telegram_envio.py"\n      - "historico.py"
       - "tests/**"
       - ".github/workflows/testes.yml"
 
