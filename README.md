@@ -11,6 +11,7 @@ Projeto de publicação de ofertas de afiliado Shopee no canal Telegram
 - [x] Histórico de URLs publicadas com validade de 30 dias.
 - [x] Orquestrador que registra uma oferta somente após confirmação do Telegram.
 - [x] Workflow manual que salva o histórico no próprio repositório após a execução.
+- [x] Bloqueio de links fora dos domínios Shopee permitidos e exigência de origem identificada como API oficial.
 - [ ] Acesso à integração/API oficial Shopee (solicitação em análise).
 - [ ] Adaptador oficial para obter produtos, métricas e links afiliados.
 - [ ] Agendamento automático após validação da fonte de ofertas.
@@ -32,8 +33,10 @@ disparar publicações reais.
 - Nunca coloque o token do Telegram ou credenciais Shopee no código.
 - Use GitHub Actions Secrets.
 - Os testes de envio usam funções simuladas e não publicam ofertas reais.
-- Não publique produto sem link de afiliado gerado por meio autorizado.
-- A validação HTTPS atual não comprova que um link seja afiliado Shopee.
+- Links só passam pela validação quando a origem é marcada como `api_oficial_shopee`
+  e o host pertence à lista restrita em `ofertas.py`. Essa marcação deve ser
+  definida exclusivamente pelo adaptador após validar a resposta oficial.
+- A validação de domínio não prova, sozinha, que o link pertence à conta de afiliado.
 - Não trate o preço anterior informado pelo vendedor como prova de desconto real.
 - A pontuação é uma heurística de ordenação, não uma garantia de qualidade.
 
