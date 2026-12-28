@@ -40,7 +40,7 @@ class SimularTests(unittest.TestCase):
             aprovadas, retidas = simular(registros, historico, config)
 
             self.assertEqual(len(aprovadas), 1)
-            self.assertIn("@casa", aprovadas[0])
+            self.assertIn("Casa", aprovadas[0])
             self.assertEqual(len(retidas), 1)
             self.assertIn("vendas", retidas[0])
             self.assertFalse(historico.exists())
