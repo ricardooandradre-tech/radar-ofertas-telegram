@@ -21,7 +21,7 @@ Projeto de publicação de ofertas de afiliado Shopee no canal Telegram
 
 A configuração inicial dos 12 nichos está em `config/nichos.json`. O projeto usa um único bot para distribuir ofertas em canais Telegram separados. Os identificadores de canal (`telegram_channel`) estão como `null` até que os canais sejam criados e o bot seja adicionado como administrador com permissão para publicar.
 
-Nichos configurados: Casa Inteligente, Gamer, Casa & Eletro, Tecnologia, Automotivo, Moda & Acessórios, Beleza, Pet, Fitness & Esportes, Ferramentas, Papelaria & Escritório e Mercado & Economia.
+Nomes padronizados: todos os canais usam a marca **Achadinhos Shopee + nome do nicho**. Nichos configurados: Achadinhos Shopee Casa Inteligente, Achadinhos Shopee Gamer, Achadinhos Shopee Casa & Eletro, Achadinhos Shopee Tecnologia, Achadinhos Shopee Automotivo, Achadinhos Shopee Moda & Acessórios, Achadinhos Shopee Beleza, Achadinhos Shopee Pet, Achadinhos Shopee Fitness & Esportes, Achadinhos Shopee Ferramentas, Achadinhos Shopee Papelaria & Escritório, Achadinhos Shopee Mercado & Economia.
 
 A classificação por palavras-chave é uma primeira versão e deve ser refinada com dados reais. Produtos ambíguos devem ficar retidos para revisão, em vez de serem enviados ao canal errado. A criação de canais e a associação do bot ainda precisam ser feitas no Telegram; a Bot API não oferece uma operação comum para o bot criar canais por conta própria.
 
