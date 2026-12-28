@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 from collections.abc import Callable, Iterable
 
+from criterios import avaliar_qualidade
 from fila import preparar_fila
 from historico import filtrar_nao_publicadas, registrar_publicacao
 from ofertas import formatar_mensagem
@@ -48,10 +49,11 @@ def publicar_multicanal(
     pausa_segundos: float = 1.0,
     enviar: Callable = enviar_mensagem,
 ) -> tuple[int, list[str]]:
-    """Classifica cada item e publica somente no canal do nicho correspondente.
+    """Publica somente ofertas elegíveis e classificadas em um único nicho.
 
-    Produtos sem classificação inequívoca ficam retidos; URLs são deduplicadas
-    globalmente e só entram no histórico após confirmação positiva do Telegram.
+    Itens sem métricas mínimas, desconto informado plausível ou nicho inequívoco
+    ficam retidos. A alegação de desconto continua não verificada sem histórico
+    independente de preços.
     """
     canais = carregar_canais(caminho_config)
     novos = filtrar_nao_publicadas(registros, caminho_historico)
@@ -65,6 +67,11 @@ def publicar_multicanal(
     processados = 0
 
     for oferta in fila:
+        elegivel, motivos = avaliar_qualidade(oferta)
+        if not elegivel:
+            erros.append(f"{oferta.produto}: retido; " + "; ".join(motivos))
+            continue
+
         origem = por_link.get(oferta.link_afiliado, {})
         canal = classificar_produto(
             oferta.produto, canais, str(origem.get("descricao", ""))
