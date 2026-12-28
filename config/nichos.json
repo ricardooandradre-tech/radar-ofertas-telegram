@@ -3,8 +3,8 @@
   "telegram_bot_mode": "single_bot_multiple_channels",
   "channels": [
     {
-      "id": "casa-inteligente",
-      "name": "Achadinhos Shopee Casa Inteligente",
+      "id": "casa-inteligente-eletro",
+      "name": "Achadinhos Shopee Casa Inteligente & Eletro",
       "priority": 1,
       "enabled": true,
       "telegram_channel": null,
@@ -16,33 +16,7 @@
         "lâmpada inteligente",
         "automação residencial",
         "videoporteiro",
-        "central smart home"
-      ]
-    },
-    {
-      "id": "gamer",
-      "name": "Achadinhos Shopee Gamer",
-      "priority": 2,
-      "enabled": true,
-      "telegram_channel": null,
-      "keywords": [
-        "console",
-        "controle gamer",
-        "headset gamer",
-        "teclado mecânico",
-        "mouse gamer",
-        "placa de vídeo",
-        "cadeira gamer",
-        "jogos digitais"
-      ]
-    },
-    {
-      "id": "casa-eletro",
-      "name": "Achadinhos Shopee Casa & Eletro",
-      "priority": 3,
-      "enabled": true,
-      "telegram_channel": null,
-      "keywords": [
+        "central smart home",
         "geladeira",
         "fogão",
         "micro-ondas",
@@ -55,9 +29,25 @@
       ]
     },
     {
+      "id": "ferramentas",
+      "name": "Achadinhos Shopee Ferramentas",
+      "priority": 2,
+      "enabled": true,
+      "telegram_channel": null,
+      "keywords": [
+        "furadeira",
+        "parafusadeira",
+        "jogo de chaves",
+        "alicate",
+        "serra",
+        "caixa de ferramentas",
+        "ferramentas elétricas"
+      ]
+    },
+    {
       "id": "tecnologia",
       "name": "Achadinhos Shopee Tecnologia",
-      "priority": 4,
+      "priority": 3,
       "enabled": true,
       "telegram_channel": null,
       "keywords": [
@@ -75,7 +65,7 @@
     {
       "id": "automotivo",
       "name": "Achadinhos Shopee Automotivo",
-      "priority": 5,
+      "priority": 4,
       "enabled": true,
       "telegram_channel": null,
       "keywords": [
@@ -91,7 +81,7 @@
     {
       "id": "moda-acessorios",
       "name": "Achadinhos Shopee Moda & Acessórios",
-      "priority": 6,
+      "priority": 5,
       "enabled": true,
       "telegram_channel": null,
       "keywords": [
@@ -109,7 +99,7 @@
     {
       "id": "beleza",
       "name": "Achadinhos Shopee Beleza",
-      "priority": 7,
+      "priority": 6,
       "enabled": true,
       "telegram_channel": null,
       "keywords": [
@@ -126,7 +116,7 @@
     {
       "id": "pet",
       "name": "Achadinhos Shopee Pet",
-      "priority": 8,
+      "priority": 7,
       "enabled": true,
       "telegram_channel": null,
       "keywords": [
@@ -143,7 +133,7 @@
     {
       "id": "fitness-esportes",
       "name": "Achadinhos Shopee Fitness & Esportes",
-      "priority": 9,
+      "priority": 8,
       "enabled": true,
       "telegram_channel": null,
       "keywords": [
@@ -154,54 +144,6 @@
         "bicicleta",
         "acessórios esportivos",
         "equipamento fitness"
-      ]
-    },
-    {
-      "id": "ferramentas",
-      "name": "Achadinhos Shopee Ferramentas",
-      "priority": 10,
-      "enabled": true,
-      "telegram_channel": null,
-      "keywords": [
-        "furadeira",
-        "parafusadeira",
-        "jogo de chaves",
-        "alicate",
-        "serra",
-        "caixa de ferramentas",
-        "ferramentas elétricas"
-      ]
-    },
-    {
-      "id": "papelaria-escritorio",
-      "name": "Achadinhos Shopee Papelaria & Escritório",
-      "priority": 11,
-      "enabled": true,
-      "telegram_channel": null,
-      "keywords": [
-        "caderno",
-        "caneta",
-        "material escolar",
-        "impressora",
-        "cadeira de escritório",
-        "mesa de escritório",
-        "organizador de mesa"
-      ]
-    },
-    {
-      "id": "mercado-economia",
-      "name": "Achadinhos Shopee Mercado & Economia",
-      "priority": 12,
-      "enabled": true,
-      "telegram_channel": null,
-      "keywords": [
-        "café",
-        "alimentos",
-        "produto de limpeza",
-        "papel higiênico",
-        "detergente",
-        "higiene pessoal",
-        "despensa"
       ]
     }
   ],
