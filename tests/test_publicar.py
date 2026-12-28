@@ -2,8 +2,9 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from datetime import datetime, timezone
 
-from publicar import publicar_registros
+from publicar import gerar_relatorio_publicacao, publicar_registros
 
 
 class PublicarTests(unittest.TestCase):
@@ -34,6 +35,18 @@ class PublicarTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def test_relatorio_registra_contagens_e_aviso_de_link_comum(self):
+        momento = datetime(2026, 12, 28, tzinfo=timezone.utc)
+        relatorio = gerar_relatorio_publicacao(
+            4, 1, 3, 2, ["Produto X: retido para revisão"], momento
+        )
+        self.assertIn("Ofertas recebidas: 4", relatorio)
+        self.assertIn("Registros com link afiliado: 1", relatorio)
+        self.assertIn("Registros com link comum: 3", relatorio)
+        self.assertIn("Publicações confirmadas pelo Telegram: 2", relatorio)
+        self.assertIn("Produto X: retido para revisão", relatorio)
+        self.assertIn("não geram comissão", relatorio)
 
     def test_registra_somente_apos_envio_confirmado(self):
         def enviar(texto, token=None, canal=None):
