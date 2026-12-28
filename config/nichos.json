@@ -101,7 +101,7 @@
       "name": "Achadinhos Shopee Beleza",
       "priority": 6,
       "enabled": true,
-      "telegram_channel": null,
+      "telegram_channel": "@RadarBeleza2",
       "keywords": [
         "maquiagem",
         "skincare",
@@ -118,7 +118,7 @@
       "name": "Achadinhos Shopee Pet",
       "priority": 7,
       "enabled": true,
-      "telegram_channel": null,
+      "telegram_channel": "@RadarPet2",
       "keywords": [
         "ração",
         "brinquedo para cachorro",
