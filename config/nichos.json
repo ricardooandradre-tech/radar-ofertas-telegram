@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "telegram_bot_mode": "single_bot_multiple_channels",
+  "channels": [
+    {
+      "id": "casa-inteligente",
+      "name": "Radar Casa Inteligente",
+      "priority": 1,
+      "enabled": true,
+      "telegram_channel": null,
+      "keywords": [
+        "câmera wi-fi",
+        "fechadura digital",
+        "sensor inteligente",
+        "tomada inteligente",
+        "lâmpada inteligente",
+        "automação residencial",
+        "videoporteiro",
+        "central smart home"
+      ]
+    },
+    {
+      "id": "gamer",
+      "name": "Radar Gamer",
+      "priority": 2,
+      "enabled": true,
+      "telegram_channel": null,
+      "keywords": [
+        "console",
+        "controle gamer",
+        "headset gamer",
+        "teclado mecânico",
+        "mouse gamer",
+        "placa de vídeo",
+        "cadeira gamer",
+        "jogos digitais"
+      ]
+    },
+    {
+      "id": "casa-eletro",
+      "name": "Radar Casa & Eletro",
+      "priority": 3,
+      "enabled": true,
+      "telegram_channel": null,
+      "keywords": [
+        "geladeira",
+        "fogão",
+        "micro-ondas",
+        "air fryer",
+        "cafeteira",
+        "máquina de lavar",
+        "colchão",
+        "móveis",
+        "utensílios domésticos"
+      ]
+    },
+    {
+      "id": "tecnologia",
+      "name": "Radar Tecnologia",
+      "priority": 4,
+      "enabled": true,
+      "telegram_channel": null,
+      "keywords": [
+        "smartphone",
+        "celular",
+        "notebook",
+        "tablet",
+        "monitor",
+        "fone bluetooth",
+        "carregador",
+        "ssd",
+        "roteador"
+      ]
+    },
+    {
+      "id": "automotivo",
+      "name": "Radar Automotivo",
+      "priority": 5,
+      "enabled": true,
+      "telegram_channel": null,
+      "keywords": [
+        "acessórios automotivos",
+        "acessórios para moto",
+        "capacete",
+        "suporte veicular",
+        "lâmpada automotiva",
+        "limpeza automotiva",
+        "ferramentas automotivas"
+      ]
+    },
+    {
+      "id": "moda-acessorios",
+      "name": "Radar Moda & Acessórios",
+      "priority": 6,
+      "enabled": true,
+      "telegram_channel": null,
+      "keywords": [
+        "roupas",
+        "camiseta",
+        "calça",
+        "tênis",
+        "sapato",
+        "relógio",
+        "bolsa",
+        "óculos",
+        "acessórios de moda"
+      ]
+    },
+    {
+      "id": "beleza",
+      "name": "Radar Beleza",
+      "priority": 7,
+      "enabled": true,
+      "telegram_channel": null,
+      "keywords": [
+        "maquiagem",
+        "skincare",
+        "protetor solar",
+        "cuidados com cabelo",
+        "secador",
+        "chapinha",
+        "perfume",
+        "cuidados pessoais"
+      ]
+    },
+    {
+      "id": "pet",
+      "name": "Radar Pet",
+      "priority": 8,
+      "enabled": true,
+      "telegram_channel": null,
+      "keywords": [
+        "ração",
+        "brinquedo para cachorro",
+        "brinquedo para gato",
+        "cama pet",
+        "areia para gatos",
+        "coleira",
+        "comedouro",
+        "higiene pet"
+      ]
+    },
+    {
+      "id": "fitness-esportes",
+      "name": "Radar Fitness & Esportes",
+      "priority": 9,
+      "enabled": true,
+      "telegram_channel": null,
+      "keywords": [
+        "halteres",
+        "anilhas",
+        "elástico de treino",
+        "tapete de yoga",
+        "bicicleta",
+        "acessórios esportivos",
+        "equipamento fitness"
+      ]
+    },
+    {
+      "id": "ferramentas",
+      "name": "Radar Ferramentas",
+      "priority": 10,
+      "enabled": true,
+      "telegram_channel": null,
+      "keywords": [
+        "furadeira",
+        "parafusadeira",
+        "jogo de chaves",
+        "alicate",
+        "serra",
+        "caixa de ferramentas",
+        "ferramentas elétricas"
+      ]
+    },
+    {
+      "id": "papelaria-escritorio",
+      "name": "Radar Papelaria & Escritório",
+      "priority": 11,
+      "enabled": true,
+      "telegram_channel": null,
+      "keywords": [
+        "caderno",
+        "caneta",
+        "material escolar",
+        "impressora",
+        "cadeira de escritório",
+        "mesa de escritório",
+        "organizador de mesa"
+      ]
+    },
+    {
+      "id": "mercado-economia",
+      "name": "Radar Mercado & Economia",
+      "priority": 12,
+      "enabled": true,
+      "telegram_channel": null,
+      "keywords": [
+        "café",
+        "alimentos",
+        "produto de limpeza",
+        "papel higiênico",
+        "detergente",
+        "higiene pessoal",
+        "despensa"
+      ]
+    }
+  ],
+  "classification": {
+    "strategy": "keyword_rules_then_review",
+    "ambiguous_product_action": "hold_for_review",
+    "duplicate_policy": "global_url_deduplication",
+    "note": "As palavras-chave iniciais são regras de roteamento, não evidência de desempenho comercial. Refinar com dados reais da API."
+  }
+}
