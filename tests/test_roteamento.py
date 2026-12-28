@@ -19,15 +19,13 @@ class RoteamentoTests(unittest.TestCase):
         ]
 
     def test_classifica_termo_especifico(self):
-        canal = classificar_produto("Kit de ferramentas automotivas", self.canais)
-        self.assertEqual(canal["id"], "auto")
+        self.assertEqual(classificar_produto("Kit de ferramentas automotivas", self.canais)["id"], "auto")
 
     def test_nao_classifica_produto_sem_regra(self):
         self.assertIsNone(classificar_produto("Produto misterioso", self.canais))
 
     def test_normaliza_acentos_e_maiusculas(self):
-        canal = classificar_produto("FECHADURA DIGITAL eletrônica", self.canais)
-        self.assertEqual(canal["id"], "casa")
+        self.assertEqual(classificar_produto("FECHADURA DIGITAL eletrônica", self.canais)["id"], "casa")
 
     def test_carrega_somente_canais_habilitados_com_destino(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -37,14 +35,14 @@ class RoteamentoTests(unittest.TestCase):
             ]}), encoding="utf-8")
             self.assertEqual(len(carregar_canais(path)), 3)
 
-    def test_publica_no_canal_correto_e_retencao_sem_classificacao(self):
+    def test_publica_com_link_comum_e_retem_sem_classificacao(self):
         registros = [
             {"produto": "Fechadura digital Wi-Fi", "preco": 100, "preco_anterior": 130,
-             "link_afiliado": "https://shope.ee/a", "origem_link": "api_oficial_shopee",
-             "vendas_30d": 100, "avaliacao": 4.8, "comissao_percentual": 8},
+             "link_produto": "https://www.shopee.com.br/product/123/456",
+             "vendas_30d": 100, "avaliacao": 4.8, "comissao_percentual": 0},
             {"produto": "Produto sem categoria", "preco": 80, "preco_anterior": 100,
-             "link_afiliado": "https://shope.ee/b", "origem_link": "api_oficial_shopee",
-             "vendas_30d": 200, "avaliacao": 4.7, "comissao_percentual": 7},
+             "link_produto": "https://www.shopee.com.br/product/123/789",
+             "vendas_30d": 200, "avaliacao": 4.7, "comissao_percentual": 0},
         ]
         with tempfile.TemporaryDirectory() as tmp:
             config = Path(tmp) / "nichos.json"
@@ -52,16 +50,16 @@ class RoteamentoTests(unittest.TestCase):
             config.write_text(json.dumps({"channels": self.canais}), encoding="utf-8")
             chamadas = []
             def enviar(texto, token=None, canal=None):
-                chamadas.append(canal)
+                chamadas.append((canal, texto))
                 return {"ok": True}
-            total, erros = publicar_multicanal(
-                registros, historico, config, pausa_segundos=0, enviar=enviar
-            )
+            total, erros = publicar_multicanal(registros, historico, config,
+                                                pausa_segundos=0, enviar=enviar)
             self.assertEqual(total, 1)
-            self.assertEqual(chamadas, ["@casa"])
+            self.assertEqual(chamadas[0][0], "@casa")
+            self.assertIn("Ver produto na Shopee", chamadas[0][1])
             self.assertEqual(len(erros), 1)
             gravado = json.loads(historico.read_text(encoding="utf-8"))
-            self.assertEqual(list(gravado), ["https://shope.ee/a"])
+            self.assertEqual(list(gravado), ["https://www.shopee.com.br/product/123/456"])
 
 
 if __name__ == "__main__":
