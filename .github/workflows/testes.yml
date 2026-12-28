@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "ofertas.py"
+      - "fila.py"
       - "tests/**"
       - ".github/workflows/testes.yml"
 
