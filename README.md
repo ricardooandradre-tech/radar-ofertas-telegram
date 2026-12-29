@@ -23,7 +23,7 @@ Links comuns não geram comissão para o projeto. A ausência de link afiliado n
 
 ## Nichos e canais
 
-A configuração dos **8 nichos** está em `config/nichos.json`. Há sete destinos configurados e testados: Casa Inteligente & Eletro, Ferramentas, Tecnologia, Automotivo, Moda & Acessórios, Beleza e Pet. Fitness & Esportes ainda está sem destino.
+A configuração dos **8 nichos** está em `config/nichos.json`. Há nove destinos configurados: Casa Inteligente & Eletro, Ferramentas, Tecnologia, Automotivo, Moda & Acessórios, Beleza, Pet, Fitness & Esportes e Vinhos & Suco de Uva. Os sete primeiros já tiveram envio de teste; os dois últimos foram configurados posteriormente.
 
 1. Achadinhos Shopee Casa Inteligente & Eletro — prioridade 1.
 2. Achadinhos Shopee Ferramentas — prioridade 2.
@@ -33,6 +33,7 @@ A configuração dos **8 nichos** está em `config/nichos.json`. Há sete destin
 6. Achadinhos Shopee Beleza — prioridade 6.
 7. Achadinhos Shopee Pet — prioridade 7.
 8. Achadinhos Shopee Fitness & Esportes — prioridade 8.
+9. Achadinhos Shopee Vinhos & Suco de Uva — prioridade 9.
 
 Gamer, Papelaria & Escritório e Mercado & Economia foram retirados da configuração. O roteamento usa palavras-chave normalizadas; itens ambíguos ou sem nicho identificado ficam retidos.
 
