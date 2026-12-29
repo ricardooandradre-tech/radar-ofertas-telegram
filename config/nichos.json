@@ -145,6 +145,23 @@
         "acessórios esportivos",
         "equipamento fitness"
       ]
+    },
+    {
+      "id": "vinhos-suco-uva",
+      "name": "Achadinhos Shopee Vinhos & Suco de Uva",
+      "priority": 9,
+      "enabled": true,
+      "telegram_channel": "@VinhoseSucodaUva2",
+      "keywords": [
+        "vinho tinto",
+        "vinho branco",
+        "vinho rosé",
+        "espumante",
+        "suco de uva",
+        "suco integral de uva",
+        "taça para vinho",
+        "acessórios para vinho"
+      ]
     }
   ],
   "classification": {
